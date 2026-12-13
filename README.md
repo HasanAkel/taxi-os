@@ -2,7 +2,7 @@
 
 One screen and one brain for the whole taxi: meter view, bookings, maps hand-off, driver identity, payments, e-receipts and safety. *Mishwar* (مشوار) means "a ride" in Gulf Arabic. It is a working name.
 
-**Live prototype:** https://hasanakel.github.io/taxi-os/ · **Pitch:** [docs/PITCH.md](docs/PITCH.md) · **Research:** [docs/RESEARCH.md](docs/RESEARCH.md)
+**Live prototype:** https://hasanakel.github.io/taxi-os/ · **Pitch:** [deck (PDF)](docs/Mishwar-pitch-deck.pdf) and [text](docs/PITCH.md) · **Research:** [docs/RESEARCH.md](docs/RESEARCH.md)
 
 ![Head unit with a new booking, beside the rider screen](docs/screens/overview-desktop.png)
 
