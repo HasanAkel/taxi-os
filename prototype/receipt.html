@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mishwar e-receipt</title>
+<meta name="robots" content="noindex">
+<style>
+:root { --bg: #f4f5f7; --card: #ffffff; --ink: #12161c; --muted: #5b6673; --line: #e2e6eb; --accent: #9a6400; color-scheme: light dark; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #0e1218; --card: #161c24; --ink: #e9eef3; --muted: #a3b0bd; --line: #2a3441; --accent: #ffb21e; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 460px; margin: 0 auto; padding: 24px 16px 40px; }
+.brand { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; font-weight: 800; font-size: 18px; }
+.brand svg { width: 32px; height: 32px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
+h1 { margin: 0; font-size: 34px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.sub { color: var(--muted); margin: 4px 0 16px; font-size: 15px; }
+dl { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; margin: 0; font-size: 15px; }
+dt { color: var(--muted); }
+dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
+.total dt, .total dd { color: var(--ink); font-size: 18px; font-weight: 800; }
+.paid { display: inline-block; margin-top: 4px; color: var(--accent); font-weight: 700; }
+.foot { color: var(--muted); font-size: 13px; line-height: 1.5; margin: 16px 4px 0; }
+.err { color: #c0392b; }
+a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#ffb21e"/><path d="M11 29V15l11 9 11-9v14" fill="none" stroke="#231800" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Mishwar e-receipt</div>
+  <div class="card" id="receipt"><p>Loading receipt…</p></div>
+  <p class="foot">Prototype receipt with fictional driver, taxi and operator. It is not valid for expense claims. <a href="index.html">Back to the prototype</a></p>
+</main>
+<script>
+(function () {
+  'use strict';
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function fromB64url(s) {
+    s = s.replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    var bin = atob(s), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  function num(v) { var n = Number(v); return isFinite(n) ? n : 0; }
+  function aed(f) { var n = Math.round(num(f)); return 'AED ' + (Math.floor(n / 100) + '.' + String(Math.abs(n % 100)).padStart(2, '0')); }
+  function when(iso) {
+    var d = new Date(iso);
+    if (isNaN(d)) return '';
+    return new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dubai', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(d);
+  }
+  function mmss(sec) { sec = Math.max(0, Math.round(num(sec))); return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); }
+  var PAY = { card: 'Card', applepay: 'Apple Pay', nol: 'Nol card', cash: 'Cash' };
+  var BOOK = { ehail: 'App booking', street: 'Street hail', airport: 'Airport', pod: 'People of Determination', port_rashid: 'Port Rashid' };
+  var box = document.getElementById('receipt');
+  var m = /[#&]r=([A-Za-z0-9_-]+)/.exec(location.hash);
+  var d;
+  try { d = m && JSON.parse(fromB64url(m[1])); } catch (e) { d = null; }
+  if (!d || d.v !== 1) { box.innerHTML = '<p class="err">This receipt link is incomplete. Scan the QR code on the rider screen again.</p>'; return; }
+  var rows = '<dt>Start fare</dt><dd>' + aed(d.sf) + '</dd>' +
+    '<dt>Distance ' + (num(d.m) / 1000).toFixed(1) + ' km</dt><dd>' + aed(d.df) + '</dd>' +
+    '<dt>Waiting ' + mmss(d.w) + '</dt><dd>' + aed(d.wf) + '</dd>';
+  if (num(d.mf) > 0) rows += '<dt>Minimum fare applied</dt><dd>' + aed(d.mf) + '</dd>';
+  (Array.isArray(d.x) ? d.x : []).forEach(function (x) { rows += '<dt>' + esc(x[0]) + '</dt><dd>' + aed(x[1]) + '</dd>'; });
+  box.innerHTML =
+    '<h1>' + aed(d.t) + '</h1>' +
+    '<p class="sub">' + esc(d.fr) + ' → ' + esc(d.to) + '<br>' + esc(when(d.s)) + '<br><span class="paid">' + (d.p ? 'Paid by ' + esc(PAY[d.p] || d.p) : 'Unpaid') + '</span></p>' +
+    '<dl>' + rows + '</dl><hr><dl class="total"><dt>Total</dt><dd>' + aed(d.t) + '</dd></dl><hr>' +
+    '<dl><dt>Trip</dt><dd>' + esc(d.id) + '</dd><dt>Booking</dt><dd>' + esc(BOOK[d.bt] || d.bt) + '</dd>' +
+    '<dt>Ended</dt><dd>' + esc(when(d.e)) + '</dd><dt>Driver</dt><dd>' + esc(d.dr) + ' · ' + esc(d.pm) + '</dd>' +
+    '<dt>Taxi</dt><dd>' + esc(d.op) + ' ' + esc(d.tx) + '</dd><dt>Rates</dt><dd>' + aed(d.k) + '/km · ' + aed(d.q) + '/min</dd></dl>';
+})();
+</script>
+</body>
+</html>

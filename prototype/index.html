@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mishwar taxi OS prototype</title>
+<meta name="description" content="Clickable prototype of Mishwar, a taxi OS for UAE taxis: in-dash driver head unit, CarPlay driving-task view and rear rider screen, driven by a tested fare engine.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg class="brand-mark" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#ffb21e"/><path d="M11 29V15l11 9 11-9v14" fill="none" stroke="#231800" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div>
+      <h1>Mishwar taxi OS</h1>
+      <p>Clickable prototype: driver screen, CarPlay view and rider screen, on a tested fare engine</p>
+    </div>
+  </div>
+  <nav class="controls" aria-label="Simulation controls">
+    <div class="seg" role="group" aria-label="Driver screen">
+      <button type="button" data-mode="headunit" aria-pressed="true">In-dash head unit</button>
+      <button type="button" data-mode="carplay" aria-pressed="false">CarPlay view</button>
+    </div>
+    <label class="select">Time
+      <select id="scenario"></select>
+    </label>
+    <div class="seg" role="group" aria-label="Simulation speed" id="speeds">
+      <button type="button" data-speed="1" aria-pressed="false">1×</button>
+      <button type="button" data-speed="10" aria-pressed="false">10×</button>
+      <button type="button" data-speed="30" aria-pressed="true">30×</button>
+      <button type="button" data-speed="60" aria-pressed="false">60×</button>
+    </div>
+    <button type="button" class="ctrl-btn" id="play">Pause</button>
+    <button type="button" class="ctrl-btn" id="restart">Restart</button>
+    <label class="toggle"><input type="checkbox" id="autoplay"> Autoplay</label>
+  </nav>
+</header>
+
+<main class="stage">
+  <section aria-label="Driver screen">
+    <div class="device-label"><strong id="driver-title">Driver screen: in-dash head unit</strong><span id="driver-note">Android head unit fitted at upfit · 1280×560</span></div>
+    <div class="device-wrap" id="driver-wrap" data-w="1280" data-h="560">
+      <div class="device hu" id="headunit">
+        <div class="hu-status">
+          <div class="hu-logo"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#ffb21e"/><path d="M11 29V15l11 9 11-9v14" fill="none" stroke="#231800" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Mishwar</div>
+          <span class="pill for-hire" data-live="roof"><span class="dot"></span><span data-live="roofText">FOR HIRE</span></span>
+          <div class="hu-clock"><span data-live="date"></span><strong class="num" data-live="clock"></strong></div>
+          <div class="band" data-live="band"></div>
+          <div class="hu-right">
+            <span>Shift <b class="num" data-live="shift"></b></span>
+            <span class="ok">● Meter linked</span>
+            <span>LTE</span>
+          </div>
+        </div>
+        <nav class="hu-nav" id="hu-nav" aria-label="Driver apps"></nav>
+        <div class="hu-main" id="hu-main"></div>
+      </div>
+      <div class="device cp" id="carplay" hidden>
+        <aside class="cp-dock" aria-hidden="true">
+          <span class="time num" data-live="cpClock"></span>
+          <span class="sig">LTE</span>
+          <span class="app" id="cp-app-maps"></span>
+          <span class="app on" id="cp-app-me"></span>
+          <span class="app" id="cp-app-music"></span>
+          <span class="home" id="cp-home"></span>
+        </aside>
+        <section class="cp-screen">
+          <div class="cp-tabs" role="tablist" id="cp-tabs"></div>
+          <div class="cp-body" id="cp-body"></div>
+          <div class="cp-alert" id="cp-alert" hidden></div>
+        </section>
+      </div>
+    </div>
+    <p class="explain" id="driver-explain"></p>
+    <div class="rules" id="carplay-rules" hidden>
+      <h2>Apple's CarPlay rules this view follows</h2>
+      <ul>
+        <li><strong>Templates only:</strong> tab bar, information, list and alert templates. No custom drawing.</li>
+        <li><strong>No map:</strong> driving-task apps cannot draw maps, so Navigate hands off to Apple Maps, Google Maps or Waze.</li>
+        <li><strong>10-second refresh:</strong> trip values update at most every 10 s. The live fare stays on the certified meter and the rider screen.</li>
+        <li><strong>Shallow:</strong> 2 templates deep (iOS 26.3 and earlier), 3 on iOS 26.4+. Lists capped at 12 items.</li>
+        <li><strong>Nothing to set up in the car:</strong> login and settings happen on the phone before driving.</li>
+        <li><strong>Entitlement:</strong> needs Apple's driving-task entitlement, which Apple may refuse.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section aria-label="Rider screen">
+    <div class="device-label"><strong>Rider screen</strong><span>Rear-seat display · 800×480</span></div>
+    <div class="device-wrap" id="rider-wrap" data-w="800" data-h="480">
+      <div class="device rider" id="rider" lang="en" dir="ltr"></div>
+    </div>
+    <p class="explain">The rider sees the driver's identity, the live fare with its rates, the route and the tolls, pays on the screen and scans a QR code for the e-receipt. Switch to Arabic at the top right.</p>
+    <div class="log">
+      <h2>Meter audit trail</h2>
+      <p>Every meter action is logged with a sequence number. Entries are never edited or removed, as the taximeter standard OIML R21 requires.</p>
+      <ol id="audit"><li class="empty">No meter events yet.</li></ol>
+    </div>
+  </section>
+</main>
+
+<footer class="page-foot">
+  Prototype for discussion. People, plates, operators and booking partners are fictional. Dubai fares follow the RTA's published start fares, with a demo per-km rate; the real rate changes monthly. In a real taxi the fare comes from a certified, sealed meter, and this software only displays and records it.
+  <br>Code, research and pitch: <a href="https://github.com/HasanAkel/taxi-os">github.com/HasanAkel/taxi-os</a>
+</footer>
+
+<script src="vendor/qrcode.js"></script>
+<script src="../packages/fare-engine/src/fare-engine.js"></script>
+<script src="../packages/fare-engine/src/tariffs.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

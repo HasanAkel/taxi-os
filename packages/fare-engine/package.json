@@ -1,0 +1,14 @@
+{
+  "name": "@mishwar/fare-engine",
+  "version": "0.1.0",
+  "description": "Taximeter logic for UAE taxis: tariffs, waiting time, minimum fares, tolls and an append-only audit trail.",
+  "main": "src/fare-engine.js",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "test": "node --test \"test/*.test.js\""
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

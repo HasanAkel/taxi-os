@@ -1,0 +1,15 @@
+{
+  "name": "mishwar-taxi-os",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Mishwar, a taxi OS for UAE taxis: clickable prototype, fare engine and CarPlay scaffold.",
+  "scripts": {
+    "test": "node --test \"packages/fare-engine/test/*.test.js\"",
+    "e2e": "node tests/e2e/prototype.e2e.cjs",
+    "build": "node scripts/build-standalone.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED"
+}
