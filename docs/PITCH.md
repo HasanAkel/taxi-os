@@ -97,7 +97,7 @@ The same trip also runs in a CarPlay view that follows Apple's rules. A tested f
 
 ## 10. Team and asks
 
-Six people, AUS students plus one outside collaborator, across product, iOS/CarPlay, Android head unit, meter and fare engine, cloud, and design and localization. See [CONTRIBUTING.md](../CONTRIBUTING.md).
+Six people, most of us at AUS, across product, iOS/CarPlay, Android head unit, meter and fare engine, cloud, and design and localization. See [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 **Asks:**
 
